@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PPA Fuel Inventory — Sistem Inventarisasi Gudang Fuel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            fuel: {
+              red: '#DC2626',
+              redSoft: '#FEF2F2',
+              slate: '#0F172A',
+              muted: '#64748B',
+              surface: '#FFFFFF',
+              bg: '#F4F6F9',
+              line: '#E2E8F0',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-fuel-bg text-fuel-slate font-sans antialiased overflow-x-hidden">
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-2 sm:px-0"></div>
+
+  <div class="min-h-screen flex flex-col md:flex-row">
+
+    <!-- Desktop Sidebar -->
+    <aside class="no-print hidden md:flex md:w-64 lg:w-72 md:flex-col md:fixed md:inset-y-0 bg-fuel-surface border-r border-fuel-line z-30">
+      <!-- Brand Header -->
+      <div class="px-5 py-4 border-b border-fuel-line flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-[#FF0000] flex items-center justify-center shrink-0 shadow-xs overflow-hidden">
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo PPA">
+            <circle cx="50" cy="50" r="50" fill="#FF0000" />
+            <path d="M24 22 A42 42 0 0 0 28 84" stroke="white" stroke-width="5.5" stroke-linecap="butt" />
+            <path d="M87 41 A42 42 0 0 1 34 88" stroke="white" stroke-width="5.5" stroke-linecap="butt" />
+            <path d="M31 15 A39 39 0 0 1 80 43" stroke="white" stroke-width="5.5" stroke-linecap="butt" />
+            <path d="M47.5 31.5 C47.5 28.2 51.5 27.8 54.5 30.2 C56.8 32.1 57 38.2 55.6 39.6 C54.1 41.1 47.5 36.8 47.5 31.5 Z" fill="white" />
+            <path d="M31 15 C34.5 29.5 40.5 38.5 46.5 42.2 L76.5 41.2 L77.5 46.8 L58.5 49.5 L54.5 64.5 L32.5 88.5 L28 84.5 L43.5 61.5 C45.5 55.5 46 49.2 44.5 45.5 C39.5 40.2 33.5 30.5 29.5 16.5 Z" fill="white" />
+            <path d="M56.5 58.5 C61.5 64.5 65.5 73.5 67.5 83.5 L63.2 84.5 C61.2 75.5 57.8 67.5 53.5 62 Z" fill="white" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="text-sm font-extrabold tracking-tight text-fuel-slate truncate">PPA Fuel Inventory</div>
+          <div class="text-[11px] text-fuel-muted truncate">Gudang Fuel • Web &amp; Mobile</div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Navigasi Utama">
+        <button data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-fuel-red text-white shadow-xs transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span>Ringkasan Gudang</span>
+        </button>
+
+        <button data-nav="inventory" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-fuel-slate transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+          </svg>
+          <span>Stok Alat &amp; Part</span>
+        </button>
+
+        <button data-nav="transactions" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-fuel-slate transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+          <span>Keluar / Masuk Stok</span>
+        </button>
+
+        <button data-nav="reports" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-fuel-slate transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Rekap &amp; Ekspor</span>
+        </button>
+      </nav>
+
+      <!-- Spreadsheet Sync Box -->
+      <div class="p-4 border-t border-fuel-line bg-slate-50/80">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-fuel-muted">Database Sheet</span>
+          <span id="sidebar-sync-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            Lokal
+          </span>
+        </div>
+        <p id="sidebar-sync-detail" class="text-[11px] text-fuel-muted truncate mb-2.5">Atur URL di konstanta kode</p>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-sync-now" type="button" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-fuel-slate border border-fuel-line transition flex items-center justify-center gap-1 shadow-2xs">
+            <svg id="sync-icon" class="w-3.5 h-3.5 text-fuel-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Tarik</span>
+          </button>
+          <button id="btn-push-sheet-quick" type="button" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-100 text-fuel-slate border border-fuel-line transition flex items-center justify-center gap-1 shadow-2xs">
+            <svg class="w-3.5 h-3.5 text-fuel-muted shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            <span>Kirim</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 md:pl-64 lg:pl-72 flex flex-col min-h-screen pb-20 md:pb-8">
+
+      <!-- Top Header -->
+      <header class="no-print sticky top-0 z-20 bg-fuel-surface/95 backdrop-blur-xs border-b border-fuel-line px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="md:hidden w-8 h-8 rounded-full bg-[#FF0000] flex items-center justify-center shrink-0 overflow-hidden">
+            <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="50" cy="50" r="50" fill="#FF0000" />
+              <path d="M24 22 A42 42 0 0 0 28 84" stroke="white" stroke-width="5.5" stroke-linecap="butt" />
+              <path d="M87 41 A42 42 0 0 1 34 88" stroke="white" stroke-width="5.5" stroke-linecap="butt" />
+              <path d="M31 15 A39 39 0 0 1 80 43" stroke="white" stroke-width="5.5" stroke-linecap="butt" />
+              <path d="M47.5 31.5 C47.5 28.2 51.5 27.8 54.5 30.2 C56.8 32.1 57 38.2 55.6 39.6 C54.1 41.1 47.5 36.8 47.5 31.5 Z" fill="white" />
+              <path d="M31 15 C34.5 29.5 40.5 38.5 46.5 42.2 L76.5 41.2 L77.5 46.8 L58.5 49.5 L54.5 64.5 L32.5 88.5 L28 84.5 L43.5 61.5 C45.5 55.5 46 49.2 44.5 45.5 C39.5 40.2 33.5 30.5 29.5 16.5 Z" fill="white" />
+              <path d="M56.5 58.5 C61.5 64.5 65.5 73.5 67.5 83.5 L63.2 84.5 C61.2 75.5 57.8 67.5 53.5 62 Z" fill="white" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 id="page-title" class="text-base sm:text-lg font-bold text-fuel-slate tracking-tight truncate">Ringkasan Gudang</h1>
+            <p id="page-subtitle" class="hidden sm:block text-xs text-fuel-muted truncate">Flowmeter, fastfill, cat, hose, water finding paste, APAR &amp; sparepart fuel</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="relative hidden sm:block w-52 lg:w-64">
+            <svg class="w-4 h-4 text-fuel-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="global-search" type="search" placeholder="Cari alat, kode, rak..." class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-fuel-bg border border-fuel-line text-xs sm:text-sm text-fuel-slate placeholder-fuel-muted focus:outline-none focus:bg-white focus:border-fuel-red transition" />
+          </div>
+
+          <button id="btn-mobile-sync" type="button" title="Sinkronkan Sheet" class="md:hidden p-2 rounded-xl bg-fuel-bg hover:bg-slate-200/70 border border-fuel-line text-slate-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+
+          <button id="btn-open-add-modal" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-fuel-red hover:bg-red-700 text-white shadow-xs transition active:scale-[0.99]">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Tambah Item</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mobile Search Bar -->
+      <div class="no-print sm:hidden px-4 pt-3">
+        <div class="relative">
+          <svg class="w-4 h-4 text-fuel-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="mobile-search" type="search" placeholder="Cari flowmeter, fastfill, cat, hose, APAR..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-fuel-surface border border-fuel-line text-sm text-fuel-slate placeholder-fuel-muted focus:outline-none focus:border-fuel-red" />
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+      <main id="view-dashboard" class="view-section p-4 sm:p-6 space-y-5 max-w-7xl w-full mx-auto">
+
+        <!-- Low Stock / Attention Notice -->
+        <div id="alert-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-200/90 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-start sm:items-center gap-3">
+            <span class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </span>
+            <p id="alert-banner-text" class="text-xs sm:text-sm font-medium text-amber-900">Ada item dengan stok rendah atau perlu servis.</p>
+          </div>
+          <button id="btn-filter-alerts" type="button" class="self-end sm:self-center text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-200/70 hover:bg-amber-200 text-amber-950 transition shrink-0">
+            Cek Item
+          </button>
+        </div>
+
+        <!-- 4 Summary Cards -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" aria-label="Ringkasan Stok Gudang">
+          <div class="rounded-2xl bg-fuel-surface border border-fuel-line p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-medium text-fuel-muted">Total Stok / Unit</span>
+              <span class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                </svg>
+              </span>
+            </div>
+            <div id="kpi-total-qty" class="text-2xl sm:text-3xl font-extrabold text-fuel-slate">0</div>
+            <p id="kpi-total-sku" class="text-xs text-fuel-muted mt-1">0 jenis item</p>
+          </div>
+
+          <div class="rounded-2xl bg-fuel-surface border border-fuel-line p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-medium text-fuel-muted">Tersedia di Rak</span>
+              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+            </div>
+            <div id="kpi-available" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0</div>
+            <p class="text-xs text-fuel-muted mt-1">Siap pakai / distribusi</p>
+          </div>
+
+          <div class="rounded-2xl bg-fuel-surface border border-fuel-line p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-medium text-fuel-muted">Sedang Digunakan</span>
+              <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </span>
+            </div>
+            <div id="kpi-in-use" class="text-2xl sm:text-3xl font-extrabold text-sky-700">0</div>
+            <p class="text-xs text-fuel-muted mt-1">Di unit fuel / lapangan</p>
+          </div>
+
+          <div class="rounded-2xl bg-fuel-surface border border-fuel-line p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-medium text-fuel-muted">Stok Rendah / Servis</span>
+              <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </span>
+            </div>
+            <div id="kpi-attention" class="text-2xl sm:text-3xl font-extrabold text-rose-700">0</div>
+            <p class="text-xs text-fuel-muted mt-1">Perlu restok / perbaikan</p>
+          </div>
+        </section>
+
+        <!-- Category Filter Chips with Custom Fuel Icons -->
+        <section aria-label="Kategori Peralatan Gudang Fuel">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-fuel-muted">Kategori Peralatan &amp; Consumables Fuel</h2>
+            <button id="btn-reset-category" type="button" class="text-xs font-semibold text-fuel-red hover:underline">Tampilkan Semua</button>
+          </div>
+          <div id="category-chips" class="flex items-center gap-2 overflow-x-auto pb-1.5 no-scrollbar"></div>
+        </section>
+
+        <!-- Main Content Grid -->
+        <section class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+          <!-- Left 2 Columns: Quick Inventory Table -->
+          <div class="xl:col-span-2 rounded-2xl bg-fuel-surface border border-fuel-line overflow-hidden flex flex-col">
+            <div class="px-4 sm:px-5 py-3.5 border-b border-fuel-line flex items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-fuel-slate">Daftar Peralatan &amp; Stock Part</h2>
+                <p id="dashboard-table-caption" class="text-xs text-fuel-muted">Item terbaru di gudang fuel</p>
+              </div>
+              <button id="btn-go-full-inventory" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-fuel-bg hover:bg-slate-200/70 text-fuel-slate border border-fuel-line transition">
+                Semua Data →
+              </button>
+            </div>
+
+            <div class="overflow-x-auto flex-1">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-fuel-line bg-slate-50/90 text-[11px] font-semibold uppercase tracking-wider text-fuel-muted">
+                    <th class="py-2.5 px-4">Item &amp; Lokasi</th>
+                    <th class="py-2.5 px-3">Kategori</th>
+                    <th class="py-2.5 px-3">Stok</th>
+                    <th class="py-2.5 px-3">Status</th>
+                    <th class="py-2.5 px-4 text-right">Cepat</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-inventory-tbody" class="divide-y divide-fuel-line/70 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Right Column: Condition Summary + Recent Logs -->
+          <div class="space-y-5">
+            <!-- Condition Donut -->
+            <div class="rounded-2xl bg-fuel-surface border border-fuel-line p-4 sm:p-5">
+              <h2 class="text-sm sm:text-base font-bold text-fuel-slate mb-0.5">Kondisi Peralatan</h2>
+              <p class="text-xs text-fuel-muted mb-4">Kelayakan unit &amp; stok saat ini</p>
+
+              <div class="flex flex-col sm:flex-row xl:flex-col items-center gap-4">
+                <div class="relative w-36 h-36 shrink-0">
+                  <svg id="condition-donut" viewBox="0 0 120 120" class="w-full h-full -rotate-90">
+                    <circle cx="60" cy="60" r="46" fill="transparent" stroke="#E2E8F0" stroke-width="13" />
+                    <circle id="donut-baik" cx="60" cy="60" r="46" fill="transparent" stroke="#16A34A" stroke-width="13" stroke-dasharray="0 289.03" stroke-dashoffset="0" />
+                    <circle id="donut-servis" cx="60" cy="60" r="46" fill="transparent" stroke="#D97706" stroke-width="13" stroke-dasharray="0 289.03" stroke-dashoffset="0" />
+                    <circle id="donut-rusak" cx="60" cy="60" r="46" fill="transparent" stroke="#DC2626" stroke-width="13" stroke-dasharray="0 289.03" stroke-dashoffset="0" />
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                    <span id="donut-center-total" class="text-xl font-extrabold text-fuel-slate">0</span>
+                    <span class="text-[10px] font-medium uppercase tracking-wider text-fuel-muted">Unit</span>
+                  </div>
+                </div>
+
+                <div id="condition-legend" class="w-full space-y-2 text-xs"></div>
+              </div>
+            </div>
+
+            <!-- Recent Logs -->
+            <div class="rounded-2xl bg-fuel-surface border border-fuel-line p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm sm:text-base font-bold text-fuel-slate">Arus Stok Terbaru</h2>
+                <button id="btn-go-transactions" type="button" class="text-xs font-semibold text-fuel-red hover:underline">Riwayat</button>
+              </div>
+              <div id="dashboard-recent-logs" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ==================== VIEW 2: FULL INVENTORY ==================== -->
+      <main id="view-inventory" class="view-section hidden p-4 sm:p-6 space-y-4 max-w-7xl w-full mx-auto">
+        <div class="rounded-2xl bg-fuel-surface border border-fuel-line p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-category" class="px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-xs sm:text-sm font-medium text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red">
+              <option value="ALL">Semua Kategori</option>
+            </select>
+
+            <select id="filter-status" class="px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-xs sm:text-sm font-medium text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red">
+              <option value="ALL">Semua Status</option>
+              <option value="Tersedia">Tersedia</option>
+              <option value="Digunakan">Digunakan</option>
+              <option value="Stok Rendah">Stok Rendah</option>
+              <option value="Perbaikan">Perbaikan</option>
+            </select>
+
+            <select id="filter-condition" class="px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-xs sm:text-sm font-medium text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red">
+              <option value="ALL">Semua Kondisi</option>
+              <option value="Baik">Baik</option>
+              <option value="Servis">Servis</option>
+              <option value="Rusak">Rusak</option>
+            </select>
+          </div>
+
+          <button id="btn-export-csv-inv" type="button" class="self-start lg:self-auto px-3.5 py-2 rounded-xl text-xs font-semibold bg-fuel-bg hover:bg-slate-200/70 text-fuel-slate border border-fuel-line transition inline-flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-fuel-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Unduh CSV</span>
+          </button>
+        </div>
+
+        <!-- Mobile Cards -->
+        <div id="inventory-mobile-cards" class="grid grid-cols-1 gap-3 md:hidden"></div>
+
+        <!-- Desktop Table -->
+        <div class="hidden md:block rounded-2xl bg-fuel-surface border border-fuel-line overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-fuel-line bg-slate-50/90 text-[11px] font-semibold uppercase tracking-wider text-fuel-muted">
+                  <th class="py-3 px-4">Kode</th>
+                  <th class="py-3 px-4">Nama Peralatan / Part</th>
+                  <th class="py-3 px-4">Kategori</th>
+                  <th class="py-3 px-4">Lokasi</th>
+                  <th class="py-3 px-4">Stok</th>
+                  <th class="py-3 px-4">Kondisi</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-desktop-tbody" class="divide-y divide-fuel-line/70 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <!-- ==================== VIEW 3: TRANSACTIONS ==================== -->
+      <main id="view-transactions" class="view-section hidden p-4 sm:p-6 space-y-5 max-w-7xl w-full mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="rounded-2xl bg-fuel-surface border border-fuel-line p-4 sm:p-5 h-fit">
+            <h2 class="text-base font-bold text-fuel-slate mb-1">Catat Arus Masuk / Keluar</h2>
+            <p class="text-xs text-fuel-muted mb-4">Stok otomatis diperbarui setelah disimpan.</p>
+
+            <form id="tx-form" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Jenis Arus</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="cursor-pointer">
+                    <input type="radio" name="txType" value="KELUAR" checked class="peer sr-only" />
+                    <div class="py-2 px-3 rounded-xl border border-fuel-line bg-fuel-bg text-center text-xs font-semibold text-slate-600 peer-checked:bg-rose-50 peer-checked:border-rose-300 peer-checked:text-rose-700 transition">
+                      ↑ Keluar / Dipakai
+                    </div>
+                  </label>
+                  <label class="cursor-pointer">
+                    <input type="radio" name="txType" value="MASUK" class="peer sr-only" />
+                    <div class="py-2 px-3 rounded-xl border border-fuel-line bg-fuel-bg text-center text-xs font-semibold text-slate-600 peer-checked:bg-emerald-50 peer-checked:border-emerald-300 peer-checked:text-emerald-700 transition">
+                      ↓ Masuk / Restok
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label for="tx-item-select" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Item</label>
+                <select id="tx-item-select" required class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red"></select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="tx-qty" class="block text-xs font-semibold text-slate-700 mb-1">Jumlah</label>
+                  <input id="tx-qty" type="number" min="1" value="1" required class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red" />
+                </div>
+                <div>
+                  <label for="tx-pic" class="block text-xs font-semibold text-slate-700 mb-1">PIC / Unit</label>
+                  <input id="tx-pic" type="text" placeholder="Cth: FT-04 / Budi" required class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate placeholder-fuel-muted focus:outline-none focus:bg-white focus:border-fuel-red" />
+                </div>
+              </div>
+
+              <div>
+                <label for="tx-notes" class="block text-xs font-semibold text-slate-700 mb-1">Catatan</label>
+                <input id="tx-notes" type="text" placeholder="Keperluan lapangan / nomor PO" class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate placeholder-fuel-muted focus:outline-none focus:bg-white focus:border-fuel-red" />
+              </div>
+
+              <button type="submit" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-fuel-red hover:bg-red-700 text-white shadow-xs transition">
+                Simpan Transaksi
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 rounded-2xl bg-fuel-surface border border-fuel-line overflow-hidden">
+            <div class="px-4 sm:px-5 py-3.5 border-b border-fuel-line flex items-center justify-between">
+              <h2 class="text-sm sm:text-base font-bold text-fuel-slate">Riwayat Keluar / Masuk</h2>
+              <span id="tx-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-fuel-bg text-fuel-muted">0 log</span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-fuel-line bg-slate-50/90 text-[11px] font-semibold uppercase tracking-wider text-fuel-muted">
+                    <th class="py-2.5 px-4">Waktu</th>
+                    <th class="py-2.5 px-4">Arus</th>
+                    <th class="py-2.5 px-4">Item</th>
+                    <th class="py-2.5 px-4">Qty</th>
+                    <th class="py-2.5 px-4">PIC</th>
+                    <th class="py-2.5 px-4">Catatan</th>
+                  </tr>
+                </thead>
+                <tbody id="tx-history-tbody" class="divide-y divide-fuel-line/70 text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- ==================== VIEW 4: REPORTS ==================== -->
+      <main id="view-reports" class="view-section hidden p-4 sm:p-6 space-y-5 max-w-7xl w-full mx-auto">
+        <div class="rounded-2xl bg-fuel-surface border border-fuel-line p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-fuel-slate">Rekapitulasi Per Kategori</h2>
+              <p class="text-xs text-fuel-muted">Unduh CSV untuk Google Sheets / Excel atau cetak rekap gudang.</p>
+            </div>
+            <div class="no-print flex flex-wrap gap-2">
+              <button id="btn-export-report-csv" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Ekspor CSV</span>
+              </button>
+              <button id="btn-print-report" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-fuel-bg hover:bg-slate-200/70 text-fuel-slate border border-fuel-line transition inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-fuel-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                <span>Cetak</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="category-breakdown-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Bar -->
+  <nav class="no-print md:hidden fixed bottom-0 inset-x-0 z-30 bg-fuel-surface/95 backdrop-blur-xs border-t border-fuel-line grid grid-cols-4 py-1.5 px-1" aria-label="Navigasi Mobile">
+    <button data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-fuel-red font-semibold text-[10px] gap-0.5">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+      </svg>
+      <span>Home</span>
+    </button>
+
+    <button data-nav="inventory" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-fuel-muted font-medium text-[10px] gap-0.5">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+      </svg>
+      <span>Stok</span>
+    </button>
+
+    <button data-nav="transactions" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-fuel-muted font-medium text-[10px] gap-0.5">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+      </svg>
+      <span>Arus</span>
+    </button>
+
+    <button data-nav="reports" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-fuel-muted font-medium text-[10px] gap-0.5">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+      <span>Rekap</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL: ADD / EDIT ITEM ==================== -->
+  <div id="item-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/45 p-4 backdrop-blur-2xs" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-fuel-surface border border-fuel-line rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="px-5 py-4 border-b border-fuel-line flex items-center justify-between sticky top-0 bg-fuel-surface z-10">
+        <h3 id="modal-title" class="text-base font-bold text-fuel-slate">Tambah Item Gudang Fuel</h3>
+        <button id="btn-close-modal" type="button" class="p-1.5 rounded-lg text-fuel-muted hover:text-fuel-slate hover:bg-slate-100 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="item-form" class="p-5 space-y-3.5">
+        <input type="hidden" id="item-edit-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="item-code" class="block text-xs font-semibold text-slate-700 mb-1">Kode / Tag</label>
+            <input id="item-code" type="text" required placeholder="Cth: FM-001" class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red" />
+          </div>
+
+          <div>
+            <label for="item-category" class="block text-xs font-semibold text-slate-700 mb-1">Kategori</label>
+            <select id="item-category" required class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red"></select>
+          </div>
+        </div>
+
+        <div>
+          <label for="item-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Peralatan / Part</label>
+          <input id="item-name" type="text" required placeholder="Cth: Flowmeter Digital 2 inch" class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="item-location" class="block text-xs font-semibold text-slate-700 mb-1">Lokasi Rak / Area</label>
+            <input id="item-location" type="text" required placeholder="Cth: Rak A1" class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red" />
+          </div>
+
+          <div>
+            <label for="item-unit" class="block text-xs font-semibold text-slate-700 mb-1">Satuan</label>
+            <input id="item-unit" type="text" required placeholder="Unit / Kaleng / Roll / Tabung" class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="item-stock" class="block text-xs font-semibold text-slate-700 mb-1">Stok Saat Ini</label>
+            <input id="item-stock" type="number" min="0" required value="1" class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red" />
+          </div>
+
+          <div>
+            <label for="item-min-stock" class="block text-xs font-semibold text-slate-700 mb-1">Batas Minimum</label>
+            <input id="item-min-stock" type="number" min="0" required value="2" class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="item-condition" class="block text-xs font-semibold text-slate-700 mb-1">Kondisi</label>
+            <select id="item-condition" class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red">
+              <option value="Baik">Baik</option>
+              <option value="Servis">Servis</option>
+              <option value="Rusak">Rusak</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="item-status" class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select id="item-status" class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red">
+              <option value="Tersedia">Tersedia</option>
+              <option value="Digunakan">Digunakan</option>
+              <option value="Stok Rendah">Stok Rendah</option>
+              <option value="Perbaikan">Perbaikan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2 border-t border-fuel-line">
+          <button id="btn-cancel-modal" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-fuel-bg hover:bg-slate-200/70 text-slate-700 transition">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-fuel-red hover:bg-red-700 text-white transition">
+            Simpan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // KONFIGURASI KONEKSI GOOGLE SPREADSHEET (APPS SCRIPT WEB APP URL)
+      // Isi URL Web App Anda langsung di bawah ini:
+      // const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
+      // =========================================================================
+      const APPS_SCRIPT_API_URL = '';
+
+      const CATEGORIES = [
+        'Flowmeter',
+        'Fastfill',
+        'Cat',
+        'Hose',
+        'Water Finding Paste',
+        'APAR',
+        'Sparepart Fuel'
+      ];
+
+      function getCategoryIcon(category) {
+        const icons = {
+          'Flowmeter': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path stroke-linecap="round" d="M12 12l4-3"/><path stroke-linecap="round" d="M4 12H2m20 0h-2"/></svg>`,
+          'Fastfill': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
+          'Cat': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485"/></svg>`,
+          'Hose': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-1.414 5.658a9 9 0 01-2.167-9.238m7.824 2.167a1 1 0 111.414 1.414m-1.414-1.414L3 3"/></svg>`,
+          'Water Finding Paste': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c0 0-6.5 7.1-6.5 11.75a6.5 6.5 0 0013 0C18.5 10.35 12 3.25 12 3.25z"/></svg>`,
+          'APAR': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"/></svg>`,
+          'Sparepart Fuel': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`
+        };
+        return icons[category] || icons['Sparepart Fuel'];
+      }
+
+      const DEFAULT_INVENTORY = [
+        { id: 'INV-101', code: 'FM-001', name: 'Flowmeter Digital 2" Refueling', category: 'Flowmeter', location: 'Rak A1', stock: 6, minStock: 2, unit: 'Unit', condition: 'Baik', status: 'Tersedia', updatedAt: '2026-12-01 08:15' },
+        { id: 'INV-102', code: 'FM-002', name: 'Flowmeter Mechanical 1.5"', category: 'Flowmeter', location: 'FT-04', stock: 3, minStock: 2, unit: 'Unit', condition: 'Servis', status: 'Digunakan', updatedAt: '2026-12-01 07:40' },
+        { id: 'INV-103', code: 'FF-010', name: 'Fastfill Dry-Break Coupling Set', category: 'Fastfill', location: 'Rak B1', stock: 8, minStock: 3, unit: 'Set', condition: 'Baik', status: 'Tersedia', updatedAt: '2026-11-30 16:20' },
+        { id: 'INV-104', code: 'FF-012', name: 'Fastfill High-Flow Nozzle', category: 'Fastfill', location: 'Rak B1', stock: 1, minStock: 2, unit: 'Unit', condition: 'Baik', status: 'Stok Rendah', updatedAt: '2026-11-30 14:10' },
+        { id: 'INV-105', code: 'CAT-201', name: 'Cat Merah Safety & Pipa Fuel (5L)', category: 'Cat', location: 'Lemari B3', stock: 9, minStock: 4, unit: 'Kaleng', condition: 'Baik', status: 'Tersedia', updatedAt: '2026-11-29 11:05' },
+        { id: 'INV-106', code: 'CAT-204', name: 'Cat Kuning Marking Bundwall (5L)', category: 'Cat', location: 'Lemari B3', stock: 2, minStock: 3, unit: 'Kaleng', condition: 'Baik', status: 'Stok Rendah', updatedAt: '2026-11-29 09:30' },
+        { id: 'INV-107', code: 'HS-301', name: 'Hose Fuel Transfer 2" Anti-Static', category: 'Hose', location: 'Rak C1', stock: 5, minStock: 2, unit: 'Roll', condition: 'Baik', status: 'Tersedia', updatedAt: '2026-12-01 09:00' },
+        { id: 'INV-108', code: 'HS-305', name: 'Hose Nozzle Refueling 1" Swivel', category: 'Hose', location: 'FT-02', stock: 4, minStock: 2, unit: 'Unit', condition: 'Baik', status: 'Digunakan', updatedAt: '2026-11-28 15:45' },
+        { id: 'INV-109', code: 'WFP-401', name: 'Water Finding Paste (Deteksi Air)', category: 'Water Finding Paste', location: 'Lemari B3', stock: 14, minStock: 5, unit: 'Pot', condition: 'Baik', status: 'Tersedia', updatedAt: '2026-12-01 06:50' },
+        { id: 'INV-110', code: 'APR-501', name: 'APAR Powder 9 Kg', category: 'APAR', location: 'Zona D1', stock: 11, minStock: 4, unit: 'Tabung', condition: 'Baik', status: 'Tersedia', updatedAt: '2026-11-27 13:20' },
+        { id: 'INV-111', code: 'APR-504', name: 'APAR CO2 5 Kg Panel Pompa', category: 'APAR', location: 'Workshop', stock: 2, minStock: 2, unit: 'Tabung', condition: 'Rusak', status: 'Perbaikan', updatedAt: '2026-11-26 10:15' },
+        { id: 'INV-112', code: 'SP-601', name: 'Seal Kit & Viton O-Ring Coupling', category: 'Sparepart Fuel', location: 'Rak A2', stock: 24, minStock: 8, unit: 'Pcs', condition: 'Baik', status: 'Tersedia', updatedAt: '2026-11-30 17:00' }
+      ];
+
+      const DEFAULT_TRANSACTIONS = [
+        { id: 'TX-9001', timestamp: '2026-12-01 09:00', type: 'KELUAR', itemId: 'INV-107', itemName: 'Hose Fuel Transfer 2" Anti-Static', qty: 1, pic: 'Rudi', notes: 'Ganti hose main tank #1' },
+        { id: 'TX-9002', timestamp: '2026-12-01 06:50', type: 'KELUAR', itemId: 'INV-109', itemName: 'Water Finding Paste (Deteksi Air)', qty: 2, pic: 'Andi', notes: 'Dipping tangki harian' },
+        { id: 'TX-9003', timestamp: '2026-11-30 16:20', type: 'MASUK', itemId: 'INV-103', itemName: 'Fastfill Dry-Break Coupling Set', qty: 3, pic: 'Logistik', notes: 'Restok PO #442' }
+      ];
+
+      const STORAGE_KEYS = {
+        INVENTORY: 'ppa_fuel_light_inv_v1',
+        TRANSACTIONS: 'ppa_fuel_light_tx_v1'
+      };
+
+      const state = {
+        activeView: 'dashboard',
+        selectedCategory: 'ALL',
+        filterStatus: 'ALL',
+        filterCondition: 'ALL',
+        onlyAlerts: false,
+        searchQuery: '',
+        inventory: [],
+        transactions: []
+      };
+
+      function cloneData(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const savedInv = localStorage.getItem(STORAGE_KEYS.INVENTORY);
+          const savedTx = localStorage.getItem(STORAGE_KEYS.TRANSACTIONS);
+
+          state.inventory = savedInv ? JSON.parse(savedInv) : cloneData(DEFAULT_INVENTORY);
+          state.transactions = savedTx ? JSON.parse(savedTx) : cloneData(DEFAULT_TRANSACTIONS);
+        } catch (err) {
+          console.error('Load state error:', err);
+          state.inventory = cloneData(DEFAULT_INVENTORY);
+          state.transactions = cloneData(DEFAULT_TRANSACTIONS);
+        }
+      }
+
+      function saveLocalState() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.INVENTORY, JSON.stringify(state.inventory));
+          localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(state.transactions));
+        } catch (err) {
+          console.error('Save state error:', err);
+          showToast('Penyimpanan lokal browser penuh.', 'error');
+        }
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+
+        const styles = {
+          info: 'bg-white border-fuel-line text-fuel-slate',
+          success: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+          error: 'bg-rose-50 border-rose-200 text-rose-900',
+          warning: 'bg-amber-50 border-amber-200 text-amber-900'
+        };
+
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto rounded-xl border px-4 py-2.5 text-xs sm:text-sm font-medium shadow-md transition-all ${styles[type] || styles.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+
+        setTimeout(() => {
+          el.style.opacity = '0';
+          setTimeout(() => el.remove(), 200);
+        }, 3000);
+      }
+
+      function nowString() {
+        const d = new Date();
+        const p = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getStatusBadge(status) {
+        const map = {
+          'Tersedia': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+          'Digunakan': 'bg-sky-50 text-sky-700 border-sky-200',
+          'Stok Rendah': 'bg-amber-50 text-amber-800 border-amber-200',
+          'Perbaikan': 'bg-rose-50 text-rose-700 border-rose-200'
+        };
+        const cls = map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+        return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap ${cls}">${escapeHtml(status)}</span>`;
+      }
+
+      function getConditionText(condition) {
+        const map = {
+          'Baik': 'text-emerald-700',
+          'Servis': 'text-amber-700',
+          'Rusak': 'text-rose-700'
+        };
+        return `<span class="text-xs font-semibold ${map[condition] || 'text-slate-600'}">${escapeHtml(condition)}</span>`;
+      }
+
+      function getFilteredInventory() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return state.inventory.filter((item) => {
+          const matchCat = state.selectedCategory === 'ALL' || item.category === state.selectedCategory;
+          const matchStatus = state.filterStatus === 'ALL' || item.status === state.filterStatus;
+          const matchCond = state.filterCondition === 'ALL' || item.condition === state.filterCondition;
+          const matchAlert = !state.onlyAlerts || Number(item.stock) <= Number(item.minStock) || item.condition !== 'Baik' || item.status === 'Perbaikan';
+          const matchSearch = !q ||
+            item.name.toLowerCase().includes(q) ||
+            item.code.toLowerCase().includes(q) ||
+            item.category.toLowerCase().includes(q) ||
+            item.location.toLowerCase().includes(q);
+          return matchCat && matchStatus && matchCond && matchAlert && matchSearch;
+        });
+      }
+
+      function switchView(viewName) {
+        state.activeView = viewName;
+
+        document.querySelectorAll('.view-section').forEach((sec) => {
+          sec.classList.toggle('hidden', sec.id !== `view-${viewName}`);
+        });
+
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          const active = btn.dataset.nav === viewName;
+          btn.classList.toggle('bg-fuel-red', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('font-medium', !active);
+          btn.classList.toggle('hover:bg-slate-100', !active);
+        });
+
+        document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
+          const active = btn.dataset.nav === viewName;
+          btn.classList.toggle('text-fuel-red', active);
+          btn.classList.toggle('font-semibold', active);
+          btn.classList.toggle('text-fuel-muted', !active);
+          btn.classList.toggle('font-medium', !active);
+        });
+
+        const headers = {
+          dashboard: ['Ringkasan Gudang', 'Flowmeter, fastfill, cat, hose, water finding paste, APAR & sparepart fuel'],
+          inventory: ['Stok Alat & Part', 'Daftar lengkap peralatan, lokasi rak, kondisi & stok minimum'],
+          transactions: ['Keluar / Masuk Stok', 'Catat penggunaan lapangan dan restok gudang fuel'],
+          reports: ['Rekap & Ekspor', 'Ringkasan kategori dan ekspor CSV untuk Spreadsheet']
+        };
+
+        const [title, sub] = headers[viewName] || headers.dashboard;
+        document.getElementById('page-title').textContent = title;
+        document.getElementById('page-subtitle').textContent = sub;
+
+        renderAll();
+      }
+
+      function renderKPIs() {
+        const totalQty = state.inventory.reduce((sum, i) => sum + Number(i.stock || 0), 0);
+        const totalSku = state.inventory.length;
+        const available = state.inventory.filter((i) => i.status === 'Tersedia').reduce((sum, i) => sum + Number(i.stock || 0), 0);
+        const inUse = state.inventory.filter((i) => i.status === 'Digunakan').reduce((sum, i) => sum + Number(i.stock || 0), 0);
+
+        const alerts = state.inventory.filter(
+          (i) => Number(i.stock) <= Number(i.minStock) || i.condition !== 'Baik' || i.status === 'Perbaikan'
+        );
+        const attentionQty = alerts.reduce((sum, i) => sum + Number(i.stock || 0), 0);
+
+        document.getElementById('kpi-total-qty').textContent = totalQty;
+        document.getElementById('kpi-total-sku').textContent = `${totalSku} jenis item`;
+        document.getElementById('kpi-available').textContent = available;
+        document.getElementById('kpi-in-use').textContent = inUse;
+        document.getElementById('kpi-attention').textContent = attentionQty;
+
+        const banner = document.getElementById('alert-banner');
+        if (alerts.length > 0) {
+          banner.classList.remove('hidden');
+          document.getElementById('alert-banner-text').textContent =
+            `${alerts.length} item perlu perhatian: ${alerts.slice(0, 3).map((x) => x.name).join(', ')}${alerts.length > 3 ? ', dll.' : ''}`;
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      function renderCategoryChips() {
+        const container = document.getElementById('category-chips');
+        const allActive = state.selectedCategory === 'ALL';
+
+        const allBtn = `<button type="button" data-cat="ALL" class="cat-chip shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+          allActive
+            ? 'bg-fuel-slate text-white border-fuel-slate'
+            : 'bg-fuel-surface text-slate-600 border-fuel-line hover:bg-slate-50'
+        }">Semua (${state.inventory.length})</button>`;
+
+        const catBtns = CATEGORIES.map((cat) => {
+          const count = state.inventory.filter((i) => i.category === cat).length;
+          const active = state.selectedCategory === cat;
+          return `<button type="button" data-cat="${escapeHtml(cat)}" class="cat-chip shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+            active
+              ? 'bg-fuel-red text-white border-fuel-red'
+              : 'bg-fuel-surface text-slate-600 border-fuel-line hover:bg-slate-50'
+          }">${getCategoryIcon(cat)}<span>${escapeHtml(cat)}</span><span class="opacity-75">(${count})</span></button>`;
+        }).join('');
+
+        container.innerHTML = allBtn + catBtns;
+
+        container.querySelectorAll('.cat-chip').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedCategory = btn.dataset.cat;
+            state.onlyAlerts = false;
+            renderAll();
+          });
+        });
+      }
+
+      function renderConditionDonut() {
+        const baik = state.inventory.filter((i) => i.condition === 'Baik').reduce((s, i) => s + Number(i.stock || 0), 0);
+        const servis = state.inventory.filter((i) => i.condition === 'Servis').reduce((s, i) => s + Number(i.stock || 0), 0);
+        const rusak = state.inventory.filter((i) => i.condition === 'Rusak').reduce((s, i) => s + Number(i.stock || 0), 0);
+        const total = baik + servis + rusak;
+
+        const circ = 2 * Math.PI * 46;
+        const lBaik = total > 0 ? (baik / total) * circ : 0;
+        const lServis = total > 0 ? (servis / total) * circ : 0;
+        const lRusak = total > 0 ? (rusak / total) * circ : 0;
+
+        document.getElementById('donut-baik').setAttribute('stroke-dasharray', `${lBaik} ${circ}`);
+        document.getElementById('donut-baik').setAttribute('stroke-dashoffset', '0');
+
+        document.getElementById('donut-servis').setAttribute('stroke-dasharray', `${lServis} ${circ}`);
+        document.getElementById('donut-servis').setAttribute('stroke-dashoffset', `${-lBaik}`);
+
+        document.getElementById('donut-rusak').setAttribute('stroke-dasharray', `${lRusak} ${circ}`);
+        document.getElementById('donut-rusak').setAttribute('stroke-dashoffset', `${-(lBaik + lServis)}`);
+
+        document.getElementById('donut-center-total').textContent = total;
+
+        document.getElementById('condition-legend').innerHTML = `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-fuel-bg">
+            <span class="flex items-center gap-2 text-slate-700 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Baik</span>
+            <span class="font-bold text-fuel-slate">${baik}</span>
+          </div>
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-fuel-bg">
+            <span class="flex items-center gap-2 text-slate-700 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Servis</span>
+            <span class="font-bold text-fuel-slate">${servis}</span>
+          </div>
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-fuel-bg">
+            <span class="flex items-center gap-2 text-slate-700 font-medium"><span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>Rusak</span>
+            <span class="font-bold text-fuel-slate">${rusak}</span>
+          </div>
+        `;
+      }
+
+      function renderDashboardWidgets() {
+        const items = getFilteredInventory();
+        const tbody = document.getElementById('dashboard-inventory-tbody');
+        document.getElementById('dashboard-table-caption').textContent =
+          `Menampilkan ${Math.min(items.length, 6)} dari ${items.length} item terpilih`;
+
+        if (items.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-fuel-muted text-sm">Tidak ada item yang cocok.</td></tr>`;
+        } else {
+          tbody.innerHTML = items.slice(0, 6).map((item) => {
+            const isLow = Number(item.stock) <= Number(item.minStock);
+            return `
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3 px-4">
+                  <div class="font-semibold text-fuel-slate">${escapeHtml(item.name)}</div>
+                  <div class="text-xs text-fuel-muted">${escapeHtml(item.code)} • ${escapeHtml(item.location)}</div>
+                </td>
+                <td class="py-3 px-3 text-xs text-slate-600 whitespace-nowrap">
+                  <span class="inline-flex items-center gap-1.5">${getCategoryIcon(item.category)}${escapeHtml(item.category)}</span>
+                </td>
+                <td class="py-3 px-3 whitespace-nowrap">
+                  <span class="font-bold ${isLow ? 'text-amber-700' : 'text-fuel-slate'}">${Number(item.stock)}</span>
+                  <span class="text-xs text-fuel-muted">${escapeHtml(item.unit)}</span>
+                </td>
+                <td class="py-3 px-3">${getStatusBadge(item.status)}</td>
+                <td class="py-3 px-4 text-right whitespace-nowrap">
+                  <div class="inline-flex items-center gap-1">
+                    <button type="button" data-quick-delta="-1" data-id="${escapeHtml(item.id)}" title="Kurangi 1" class="quick-stock-btn w-7 h-7 rounded-lg bg-fuel-bg hover:bg-rose-50 hover:text-rose-700 border border-fuel-line text-slate-700 font-bold text-xs transition">-</button>
+                    <button type="button" data-quick-delta="1" data-id="${escapeHtml(item.id)}" title="Tambah 1" class="quick-stock-btn w-7 h-7 rounded-lg bg-fuel-bg hover:bg-emerald-50 hover:text-emerald-700 border border-fuel-line text-slate-700 font-bold text-xs transition">+</button>
+                    <button type="button" data-edit-id="${escapeHtml(item.id)}" title="Edit" class="edit-item-btn p-1.5 rounded-lg bg-fuel-bg hover:bg-slate-200/70 border border-fuel-line text-slate-600 transition">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        const logsContainer = document.getElementById('dashboard-recent-logs');
+        const recent = state.transactions.slice(0, 4);
+        if (recent.length === 0) {
+          logsContainer.innerHTML = `<p class="text-xs text-fuel-muted py-4 text-center">Belum ada transaksi.</p>`;
+        } else {
+          logsContainer.innerHTML = recent.map((tx) => {
+            const isOut = tx.type === 'KELUAR';
+            return `
+              <div class="p-3 rounded-xl bg-fuel-bg flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${isOut ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${escapeHtml(tx.type)}</span>
+                    <span class="text-[11px] text-fuel-muted truncate">${escapeHtml(tx.timestamp)}</span>
+                  </div>
+                  <p class="text-xs font-semibold text-fuel-slate mt-1 truncate">${escapeHtml(tx.itemName)}</p>
+                  <p class="text-[11px] text-fuel-muted truncate">PIC: ${escapeHtml(tx.pic)} • ${escapeHtml(tx.notes || '-')}</p>
+                </div>
+                <span class="text-xs font-extrabold whitespace-nowrap ${isOut ? 'text-rose-700' : 'text-emerald-700'}">${isOut ? '-' : '+'}${Number(tx.qty)}</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        bindRowActionEvents();
+      }
+
+      function renderFullInventory() {
+        const items = getFilteredInventory();
+        const desktopBody = document.getElementById('inventory-desktop-tbody');
+        const mobileCards = document.getElementById('inventory-mobile-cards');
+
+        if (items.length === 0) {
+          desktopBody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-fuel-muted">Tidak ada data yang sesuai filter.</td></tr>`;
+          mobileCards.innerHTML = `<div class="rounded-2xl bg-fuel-surface border border-fuel-line p-8 text-center text-sm text-fuel-muted">Tidak ada item ditemukan.</div>`;
+          return;
+        }
+
+        desktopBody.innerHTML = items.map((item) => {
+          const isLow = Number(item.stock) <= Number(item.minStock);
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-600 whitespace-nowrap">${escapeHtml(item.code)}</td>
+              <td class="py-3 px-4">
+                <div class="font-semibold text-fuel-slate">${escapeHtml(item.name)}</div>
+                <div class="text-[11px] text-fuel-muted">Update: ${escapeHtml(item.updatedAt || '-')}</div>
+              </td>
+              <td class="py-3 px-4 text-xs text-slate-600 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5">${getCategoryIcon(item.category)}${escapeHtml(item.category)}</span>
+              </td>
+              <td class="py-3 px-4 text-xs text-slate-600">${escapeHtml(item.location)}</td>
+              <td class="py-3 px-4 whitespace-nowrap">
+                <span class="font-bold ${isLow ? 'text-amber-700' : 'text-fuel-slate'}">${Number(item.stock)}</span>
+                <span class="text-xs text-fuel-muted">${escapeHtml(item.unit)}</span>
+                <span class="block text-[10px] text-fuel-muted">Min ${Number(item.minStock)}</span>
+              </td>
+              <td class="py-3 px-4 whitespace-nowrap">${getConditionText(item.condition)}</td>
+              <td class="py-3 px-4">${getStatusBadge(item.status)}</td>
+              <td class="py-3 px-4 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" data-quick-delta="-1" data-id="${escapeHtml(item.id)}" class="quick-stock-btn w-7 h-7 rounded-lg bg-fuel-bg hover:bg-rose-50 hover:text-rose-700 border border-fuel-line text-xs font-bold">-</button>
+                  <button type="button" data-quick-delta="1" data-id="${escapeHtml(item.id)}" class="quick-stock-btn w-7 h-7 rounded-lg bg-fuel-bg hover:bg-emerald-50 hover:text-emerald-700 border border-fuel-line text-xs font-bold">+</button>
+                  <button type="button" data-edit-id="${escapeHtml(item.id)}" class="edit-item-btn p-1.5 rounded-lg bg-fuel-bg hover:bg-slate-200/70 border border-fuel-line text-slate-600">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                    </svg>
+                  </button>
+                  <button type="button" data-delete-id="${escapeHtml(item.id)}" class="delete-item-btn p-1.5 rounded-lg bg-fuel-bg hover:bg-rose-50 border border-fuel-line text-rose-600">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        mobileCards.innerHTML = items.map((item) => {
+          const isLow = Number(item.stock) <= Number(item.minStock);
+          return `
+            <div class="rounded-2xl bg-fuel-surface border border-fuel-line p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-fuel-red">${getCategoryIcon(item.category)}${escapeHtml(item.code)} • ${escapeHtml(item.category)}</span>
+                  <h3 class="text-sm font-bold text-fuel-slate mt-0.5">${escapeHtml(item.name)}</h3>
+                  <p class="text-xs text-fuel-muted">${escapeHtml(item.location)}</p>
+                </div>
+                ${getStatusBadge(item.status)}
+              </div>
+
+              <div class="flex items-center justify-between pt-2 border-t border-fuel-line text-xs">
+                <div>
+                  <span class="text-fuel-muted">Stok:</span>
+                  <span class="font-extrabold text-sm ml-1 ${isLow ? 'text-amber-700' : 'text-fuel-slate'}">${Number(item.stock)} ${escapeHtml(item.unit)}</span>
+                  <span class="text-fuel-muted ml-1">(Min ${Number(item.minStock)})</span>
+                </div>
+                <div>${getConditionText(item.condition)}</div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-quick-delta="-1" data-id="${escapeHtml(item.id)}" class="quick-stock-btn px-3 py-1.5 rounded-xl bg-fuel-bg hover:bg-rose-50 text-rose-700 font-bold text-xs border border-fuel-line">-1</button>
+                  <button type="button" data-quick-delta="1" data-id="${escapeHtml(item.id)}" class="quick-stock-btn px-3 py-1.5 rounded-xl bg-fuel-bg hover:bg-emerald-50 text-emerald-700 font-bold text-xs border border-fuel-line">+1</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-edit-id="${escapeHtml(item.id)}" class="edit-item-btn px-3 py-1.5 rounded-xl bg-fuel-bg text-fuel-slate text-xs font-semibold border border-fuel-line">Edit</button>
+                  <button type="button" data-delete-id="${escapeHtml(item.id)}" class="delete-item-btn px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-semibold">Hapus</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        bindRowActionEvents();
+      }
+
+      function renderTransactionsView() {
+        const select = document.getElementById('tx-item-select');
+        const prev = select.value;
+        select.innerHTML = state.inventory
+          .map((i) => `<option value="${escapeHtml(i.id)}">[${escapeHtml(i.code)}] ${escapeHtml(i.name)} (${Number(i.stock)} ${escapeHtml(i.unit)})</option>`)
+          .join('');
+        if (prev && state.inventory.some((i) => i.id === prev)) select.value = prev;
+
+        document.getElementById('tx-count-badge').textContent = `${state.transactions.length} log`;
+
+        const tbody = document.getElementById('tx-history-tbody');
+        if (state.transactions.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-fuel-muted">Belum ada transaksi.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = state.transactions.map((tx) => {
+          const isOut = tx.type === 'KELUAR';
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-4 text-xs text-fuel-muted whitespace-nowrap">${escapeHtml(tx.timestamp)}</td>
+              <td class="py-3 px-4 whitespace-nowrap">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isOut ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${escapeHtml(tx.type)}</span>
+              </td>
+              <td class="py-3 px-4 font-medium text-fuel-slate">${escapeHtml(tx.itemName)}</td>
+              <td class="py-3 px-4 font-bold whitespace-nowrap ${isOut ? 'text-rose-700' : 'text-emerald-700'}">${isOut ? '-' : '+'}${Number(tx.qty)}</td>
+              <td class="py-3 px-4 text-xs text-slate-700 whitespace-nowrap">${escapeHtml(tx.pic)}</td>
+              <td class="py-3 px-4 text-xs text-fuel-muted">${escapeHtml(tx.notes || '-')}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderReportsView() {
+        const grid = document.getElementById('category-breakdown-grid');
+        grid.innerHTML = CATEGORIES.map((cat) => {
+          const list = state.inventory.filter((i) => i.category === cat);
+          const totalUnits = list.reduce((s, i) => s + Number(i.stock || 0), 0);
+          const alerts = list.filter((i) => Number(i.stock) <= Number(i.minStock) || i.condition !== 'Baik').length;
+
+          return `
+            <div class="rounded-2xl bg-fuel-bg border border-fuel-line p-4 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 text-sm font-bold text-fuel-slate">${getCategoryIcon(cat)}${escapeHtml(cat)}</span>
+                  <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white border border-fuel-line text-slate-600">${list.length} item</span>
+                </div>
+                <div class="mt-3 flex items-baseline gap-1.5">
+                  <span class="text-2xl font-extrabold text-fuel-slate">${totalUnits}</span>
+                  <span class="text-xs text-fuel-muted">total unit/stok</span>
+                </div>
+              </div>
+              <div class="mt-3 pt-2.5 border-t border-fuel-line flex items-center justify-between text-xs">
+                <span class="${alerts > 0 ? 'text-amber-700 font-semibold' : 'text-emerald-700 font-medium'}">${alerts > 0 ? `${alerts} perlu perhatian` : 'Stok & kondisi aman'}</span>
+                <button type="button" data-jump-cat="${escapeHtml(cat)}" class="jump-cat-btn text-fuel-red hover:underline font-semibold">Lihat →</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.jump-cat-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedCategory = btn.dataset.jumpCat;
+            document.getElementById('filter-category').value = btn.dataset.jumpCat;
+            switchView('inventory');
+          });
+        });
+      }
+
+      function renderSyncBadge() {
+        const badge = document.getElementById('sidebar-sync-badge');
+        const detail = document.getElementById('sidebar-sync-detail');
+
+        if (APPS_SCRIPT_API_URL && APPS_SCRIPT_API_URL.startsWith('http')) {
+          badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Sheet Aktif';
+          detail.textContent = 'Terhubung via kode';
+        } else {
+          badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800';
+          badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Lokal';
+          detail.textContent = 'Isi APPS_SCRIPT_API_URL di kode';
+        }
+      }
+
+      function bindRowActionEvents() {
+        document.querySelectorAll('.quick-stock-btn').forEach((btn) => {
+          btn.onclick = () => adjustStock(btn.dataset.id, Number(btn.dataset.quickDelta || 0));
+        });
+        document.querySelectorAll('.edit-item-btn').forEach((btn) => {
+          btn.onclick = () => openItemModal(btn.dataset.editId);
+        });
+        document.querySelectorAll('.delete-item-btn').forEach((btn) => {
+          btn.onclick = () => deleteItem(btn.dataset.deleteId);
+        });
+      }
+
+      function adjustStock(id, delta) {
+        const item = state.inventory.find((i) => i.id === id);
+        if (!item) return;
+
+        const next = Number(item.stock) + delta;
+        if (next < 0) {
+          showToast('Stok tidak bisa kurang dari 0.', 'warning');
+          return;
+        }
+
+        item.stock = next;
+        item.updatedAt = nowString();
+
+        if (item.stock <= Number(item.minStock) && item.status === 'Tersedia') {
+          item.status = 'Stok Rendah';
+        } else if (item.stock > Number(item.minStock) && item.status === 'Stok Rendah') {
+          item.status = 'Tersedia';
+        }
+
+        state.transactions.unshift({
+          id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
+          timestamp: nowString(),
+          type: delta < 0 ? 'KELUAR' : 'MASUK',
+          itemId: item.id,
+          itemName: item.name,
+          qty: Math.abs(delta),
+          pic: 'Petugas Gudang',
+          notes: delta < 0 ? 'Pengeluaran cepat' : 'Penambahan cepat'
+        });
+
+        saveLocalState();
+        renderAll();
+        showToast(`${item.name}: ${item.stock} ${item.unit}`, 'success');
+      }
+
+      function openItemModal(editId = null) {
+        const modal = document.getElementById('item-modal');
+        const form = document.getElementById('item-form');
+        const title = document.getElementById('modal-title');
+        const catSelect = document.getElementById('item-category');
+
+        catSelect.innerHTML = CATEGORIES.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+        if (editId) {
+          const item = state.inventory.find((i) => i.id === editId);
+          if (!item) return;
+          title.textContent = 'Edit Item Gudang Fuel';
+          document.getElementById('item-edit-id').value = item.id;
+          document.getElementById('item-code').value = item.code;
+          document.getElementById('item-category').value = item.category;
+          document.getElementById('item-name').value = item.name;
+          document.getElementById('item-location').value = item.location;
+          document.getElementById('item-unit').value = item.unit;
+          document.getElementById('item-stock').value = item.stock;
+          document.getElementById('item-min-stock').value = item.minStock;
+          document.getElementById('item-condition').value = item.condition;
+          document.getElementById('item-status').value = item.status;
+        } else {
+          title.textContent = 'Tambah Item Gudang Fuel';
+          form.reset();
+          document.getElementById('item-edit-id').value = '';
+          document.getElementById('item-code').value = `FUEL-${String(state.inventory.length + 1).padStart(3, '0')}`;
+          document.getElementById('item-unit').value = 'Unit';
+          document.getElementById('item-stock').value = '1';
+          document.getElementById('item-min-stock').value = '2';
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeItemModal() {
+        const modal = document.getElementById('item-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function deleteItem(id) {
+        const idx = state.inventory.findIndex((i) => i.id === id);
+        if (idx === -1) return;
+        const removed = state.inventory[idx];
+        state.inventory.splice(idx, 1);
+        saveLocalState();
+        renderAll();
+        showToast(`"${removed.name}" dihapus.`, 'info');
+      }
+
+      function exportInventoryCSV() {
+        const headers = ['ID', 'Kode', 'Nama Item', 'Kategori', 'Lokasi', 'Stok', 'Min Stok', 'Satuan', 'Kondisi', 'Status', 'Update'];
+        const rows = state.inventory.map((i) => [
+          i.id, i.code, i.name, i.category, i.location, i.stock, i.minStock, i.unit, i.condition, i.status, i.updatedAt
+        ]);
+        const csv = [headers, ...rows]
+          .map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(','))
+          .join('\n');
+
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Fuel_Inventory_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('CSV berhasil diunduh.', 'success');
+      }
+
+      async function syncWithSpreadsheet(pushData = false) {
+        const icon = document.getElementById('sync-icon');
+        if (icon) icon.classList.add('animate-spin');
+
+        try {
+          if (!APPS_SCRIPT_API_URL) {
+            showToast('Isi dulu APPS_SCRIPT_API_URL di dalam kode index.html.', 'warning');
+            return;
+          }
+
+          if (pushData) {
+            const res = await fetch(APPS_SCRIPT_API_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                inventory: state.inventory,
+                transactions: state.transactions
+              })
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            showToast('Data dikirim ke Google Spreadsheet.', 'success');
+          } else {
+            const res = await fetch(APPS_SCRIPT_API_URL);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (Array.isArray(data.inventory) && data.inventory.length > 0) {
+              state.inventory = data.inventory;
+            }
+            if (Array.isArray(data.transactions)) {
+              state.transactions = data.transactions;
+            }
+            saveLocalState();
+            renderAll();
+            showToast('Data diperbarui dari Google Spreadsheet.', 'success');
+          }
+        } catch (err) {
+          console.error('Sync error:', err);
+          showToast('Gagal terhubung ke Spreadsheet. Periksa URL Apps Script.', 'error');
+        } finally {
+          if (icon) icon.classList.remove('animate-spin');
+        }
+      }
+
+      function renderAll() {
+        renderKPIs();
+        renderCategoryChips();
+        renderConditionDonut();
+        renderDashboardWidgets();
+        renderFullInventory();
+        renderTransactionsView();
+        renderReportsView();
+        renderSyncBadge();
+      }
+
+      function initFilters() {
+        const select = document.getElementById('filter-category');
+        select.innerHTML = '<option value="ALL">Semua Kategori</option>' +
+          CATEGORIES.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      }
+
+      function bindEvents() {
+        document.querySelectorAll('[data-nav]').forEach((btn) => {
+          btn.addEventListener('click', () => switchView(btn.dataset.nav));
+        });
+
+        const handleSearch = (val) => {
+          state.searchQuery = val;
+          const g = document.getElementById('global-search');
+          const m = document.getElementById('mobile-search');
+          if (g && g.value !== val) g.value = val;
+          if (m && m.value !== val) m.value = val;
+          renderDashboardWidgets();
+          renderFullInventory();
+        };
+
+        document.getElementById('global-search')?.addEventListener('input', (e) => handleSearch(e.target.value));
+        document.getElementById('mobile-search')?.addEventListener('input', (e) => handleSearch(e.target.value));
+
+        document.getElementById('btn-open-add-modal')?.addEventListener('click', () => openItemModal(null));
+        document.getElementById('btn-close-modal')?.addEventListener('click', closeItemModal);
+        document.getElementById('btn-cancel-modal')?.addEventListener('click', closeItemModal);
+        document.getElementById('item-modal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'item-modal') closeItemModal();
+        });
+
+        document.getElementById('item-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const editId = document.getElementById('item-edit-id').value;
+          const payload = {
+            code: document.getElementById('item-code').value.trim(),
+            category: document.getElementById('item-category').value,
+            name: document.getElementById('item-name').value.trim(),
+            location: document.getElementById('item-location').value.trim(),
+            unit: document.getElementById('item-unit').value.trim() || 'Unit',
+            stock: Math.max(0, Number(document.getElementById('item-stock').value || 0)),
+            minStock: Math.max(0, Number(document.getElementById('item-min-stock').value || 0)),
+            condition: document.getElementById('item-condition').value,
+            status: document.getElementById('item-status').value,
+            updatedAt: nowString()
+          };
+
+          if (editId) {
+            const idx = state.inventory.findIndex((i) => i.id === editId);
+            if (idx !== -1) {
+              state.inventory[idx] = { ...state.inventory[idx], ...payload };
+              showToast(`"${payload.name}" diperbarui.`, 'success');
+            }
+          } else {
+            state.inventory.unshift({
+              id: 'INV-' + Math.floor(1000 + Math.random() * 9000),
+              ...payload
+            });
+            showToast(`"${payload.name}" ditambahkan.`, 'success');
+          }
+
+          saveLocalState();
+          closeItemModal();
+          renderAll();
+        });
+
+        document.getElementById('btn-reset-category')?.addEventListener('click', () => {
+          state.selectedCategory = 'ALL';
+          state.onlyAlerts = false;
+          renderAll();
+        });
+
+        document.getElementById('btn-filter-alerts')?.addEventListener('click', () => {
+          state.onlyAlerts = true;
+          switchView('inventory');
+        });
+
+        document.getElementById('btn-go-full-inventory')?.addEventListener('click', () => switchView('inventory'));
+        document.getElementById('btn-go-transactions')?.addEventListener('click', () => switchView('transactions'));
+
+        document.getElementById('filter-category')?.addEventListener('change', (e) => {
+          state.selectedCategory = e.target.value;
+          renderFullInventory();
+        });
+        document.getElementById('filter-status')?.addEventListener('change', (e) => {
+          state.filterStatus = e.target.value;
+          renderFullInventory();
+        });
+        document.getElementById('filter-condition')?.addEventListener('change', (e) => {
+          state.filterCondition = e.target.value;
+          renderFullInventory();
+        });
+
+        document.getElementById('tx-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const type = document.querySelector('input[name="txType"]:checked')?.value || 'KELUAR';
+          const itemId = document.getElementById('tx-item-select').value;
+          const qty = Math.max(1, Number(document.getElementById('tx-qty').value || 1));
+          const pic = document.getElementById('tx-pic').value.trim();
+          const notes = document.getElementById('tx-notes').value.trim();
+
+          const item = state.inventory.find((i) => i.id === itemId);
+          if (!item) return;
+
+          if (type === 'KELUAR' && Number(item.stock) < qty) {
+            showToast(`Stok ${item.name} kurang (sisa ${item.stock} ${item.unit}).`, 'warning');
+            return;
+          }
+
+          item.stock = type === 'KELUAR' ? Number(item.stock) - qty : Number(item.stock) + qty;
+          item.updatedAt = nowString();
+
+          if (item.stock <= Number(item.minStock) && item.status === 'Tersedia') {
+            item.status = 'Stok Rendah';
+          } else if (item.stock > Number(item.minStock) && item.status === 'Stok Rendah') {
+            item.status = 'Tersedia';
+          }
+
+          state.transactions.unshift({
+            id: 'TX-' + Math.floor(1000 + Math.random() * 9000),
+            timestamp: nowString(),
+            type,
+            itemId: item.id,
+            itemName: item.name,
+            qty,
+            pic,
+            notes
+          });
+
+          saveLocalState();
+          e.target.reset();
+          document.getElementById('tx-qty').value = '1';
+          renderAll();
+          showToast(`Transaksi ${type} tersimpan.`, 'success');
+        });
+
+        document.getElementById('btn-export-csv-inv')?.addEventListener('click', exportInventoryCSV);
+        document.getElementById('btn-export-report-csv')?.addEventListener('click', exportInventoryCSV);
+        document.getElementById('btn-print-report')?.addEventListener('click', () => window.print());
+
+        document.getElementById('btn-sync-now')?.addEventListener('click', () => syncWithSpreadsheet(false));
+        document.getElementById('btn-push-sheet-quick')?.addEventListener('click', () => syncWithSpreadsheet(true));
+        document.getElementById('btn-mobile-sync')?.addEventListener('click', () => syncWithSpreadsheet(false));
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        initFilters();
+        bindEvents();
+        renderAll();
+      });
+    })();
+  </script>
+</body>
+</html>
