@@ -167,7 +167,7 @@
           </div>
           <div class="min-w-0">
             <h1 id="page-title" class="text-base sm:text-lg font-bold text-fuel-slate tracking-tight truncate">Ringkasan Gudang</h1>
-            <p id="page-subtitle" class="hidden sm:block text-xs text-fuel-muted truncate">Flowmeter, fastfill, cat, hose, water finding paste, APAR &amp; sparepart fuel</p>
+            <p id="page-subtitle" class="hidden sm:block text-xs text-fuel-muted truncate">Safety devices, tools support, part consumable, part rotable &amp; part lainnya</p>
           </div>
         </div>
 
@@ -280,7 +280,7 @@
         <!-- Category Filter Chips with Custom Fuel Icons -->
         <section aria-label="Kategori Peralatan Gudang Fuel">
           <div class="flex items-center justify-between mb-2">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-fuel-muted">Kategori Peralatan &amp; Consumables Fuel</h2>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-fuel-muted">Kategori Inventaris Gudang Fuel</h2>
             <button id="btn-reset-category" type="button" class="text-xs font-semibold text-fuel-red hover:underline">Tampilkan Semua</button>
           </div>
           <div id="category-chips" class="flex items-center gap-2 overflow-x-auto pb-1.5 no-scrollbar"></div>
@@ -293,7 +293,7 @@
             <div class="px-4 sm:px-5 py-3.5 border-b border-fuel-line flex items-center justify-between gap-3">
               <div>
                 <h2 class="text-sm sm:text-base font-bold text-fuel-slate">Daftar Peralatan &amp; Stock Part</h2>
-                <p id="dashboard-table-caption" class="text-xs text-fuel-muted">Item terbaru di gudang fuel</p>
+                <p id="dashboard-table-caption" class="text-xs text-fuel-muted">Item di gudang fuel</p>
               </div>
               <button id="btn-go-full-inventory" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-fuel-bg hover:bg-slate-200/70 text-fuel-slate border border-fuel-line transition">
                 Semua Data →
@@ -567,7 +567,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="item-code" class="block text-xs font-semibold text-slate-700 mb-1">Kode / Tag</label>
-            <input id="item-code" type="text" required placeholder="Cth: FM-001" class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red" />
+            <input id="item-code" type="text" required placeholder="Cth: SD-001" class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red" />
           </div>
 
           <div>
@@ -578,7 +578,7 @@
 
         <div>
           <label for="item-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Peralatan / Part</label>
-          <input id="item-name" type="text" required placeholder="Cth: Flowmeter Digital 2 inch" class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red" />
+          <input id="item-name" type="text" required placeholder="Cth: APAR Powder 9 Kg / Flowmeter / Hose" class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -589,7 +589,7 @@
 
           <div>
             <label for="item-unit" class="block text-xs font-semibold text-slate-700 mb-1">Satuan</label>
-            <input id="item-unit" type="text" required placeholder="Unit / Kaleng / Roll / Tabung" class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red" />
+            <input id="item-unit" type="text" required placeholder="Unit / Kaleng / Roll / Tabung / Pot" class="w-full px-3 py-2 rounded-xl bg-fuel-bg border border-fuel-line text-sm text-fuel-slate focus:outline-none focus:bg-white focus:border-fuel-red" />
           </div>
         </div>
 
@@ -651,52 +651,27 @@
       const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwAEiMv3IF4VzAazd3BF771X8L7FajVzVnQuNRyop-n6JETM66EFZvC1PJ6Fl9DdrNTzw/exec';
 
       const CATEGORIES = [
-        'Flowmeter',
-        'Fastfill',
-        'Cat',
-        'Hose',
-        'Water Finding Paste',
-        'APAR',
-        'Sparepart Fuel'
+        'Safety Devices',
+        'Tools Support',
+        'Part Consumable',
+        'Part Rotable',
+        'Part Lainnya'
       ];
 
       function getCategoryIcon(category) {
         const icons = {
-          'Flowmeter': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path stroke-linecap="round" d="M12 12l4-3"/><path stroke-linecap="round" d="M4 12H2m20 0h-2"/></svg>`,
-          'Fastfill': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
-          'Cat': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485"/></svg>`,
-          'Hose': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-1.414 5.658a9 9 0 01-2.167-9.238m7.824 2.167a1 1 0 111.414 1.414m-1.414-1.414L3 3"/></svg>`,
-          'Water Finding Paste': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c0 0-6.5 7.1-6.5 11.75a6.5 6.5 0 0013 0C18.5 10.35 12 3.25 12 3.25z"/></svg>`,
-          'APAR': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"/></svg>`,
-          'Sparepart Fuel': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`
+          'Safety Devices': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
+          'Tools Support': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>`,
+          'Part Consumable': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25c0 0-6.5 7.1-6.5 11.75a6.5 6.5 0 0013 0C18.5 10.35 12 3.25 12 3.25z"/></svg>`,
+          'Part Rotable': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>`,
+          'Part Lainnya': `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>`
         };
-        return icons[category] || icons['Sparepart Fuel'];
+        return icons[category] || icons['Part Lainnya'];
       }
 
-      const DEFAULT_INVENTORY = [
-        { id: 'INV-101', code: 'FM-001', name: 'Flowmeter Digital 2" Refueling', category: 'Flowmeter', location: 'Rak A1', stock: 6, minStock: 2, unit: 'Unit', condition: 'Baik', status: 'Tersedia', updatedAt: '2026-12-01 08:15' },
-        { id: 'INV-102', code: 'FM-002', name: 'Flowmeter Mechanical 1.5"', category: 'Flowmeter', location: 'FT-04', stock: 3, minStock: 2, unit: 'Unit', condition: 'Servis', status: 'Digunakan', updatedAt: '2026-12-01 07:40' },
-        { id: 'INV-103', code: 'FF-010', name: 'Fastfill Dry-Break Coupling Set', category: 'Fastfill', location: 'Rak B1', stock: 8, minStock: 3, unit: 'Set', condition: 'Baik', status: 'Tersedia', updatedAt: '2026-11-30 16:20' },
-        { id: 'INV-104', code: 'FF-012', name: 'Fastfill High-Flow Nozzle', category: 'Fastfill', location: 'Rak B1', stock: 1, minStock: 2, unit: 'Unit', condition: 'Baik', status: 'Stok Rendah', updatedAt: '2026-11-30 14:10' },
-        { id: 'INV-105', code: 'CAT-201', name: 'Cat Merah Safety & Pipa Fuel (5L)', category: 'Cat', location: 'Lemari B3', stock: 9, minStock: 4, unit: 'Kaleng', condition: 'Baik', status: 'Tersedia', updatedAt: '2026-11-29 11:05' },
-        { id: 'INV-106', code: 'CAT-204', name: 'Cat Kuning Marking Bundwall (5L)', category: 'Cat', location: 'Lemari B3', stock: 2, minStock: 3, unit: 'Kaleng', condition: 'Baik', status: 'Stok Rendah', updatedAt: '2026-11-29 09:30' },
-        { id: 'INV-107', code: 'HS-301', name: 'Hose Fuel Transfer 2" Anti-Static', category: 'Hose', location: 'Rak C1', stock: 5, minStock: 2, unit: 'Roll', condition: 'Baik', status: 'Tersedia', updatedAt: '2026-12-01 09:00' },
-        { id: 'INV-108', code: 'HS-305', name: 'Hose Nozzle Refueling 1" Swivel', category: 'Hose', location: 'FT-02', stock: 4, minStock: 2, unit: 'Unit', condition: 'Baik', status: 'Digunakan', updatedAt: '2026-11-28 15:45' },
-        { id: 'INV-109', code: 'WFP-401', name: 'Water Finding Paste (Deteksi Air)', category: 'Water Finding Paste', location: 'Lemari B3', stock: 14, minStock: 5, unit: 'Pot', condition: 'Baik', status: 'Tersedia', updatedAt: '2026-12-01 06:50' },
-        { id: 'INV-110', code: 'APR-501', name: 'APAR Powder 9 Kg', category: 'APAR', location: 'Zona D1', stock: 11, minStock: 4, unit: 'Tabung', condition: 'Baik', status: 'Tersedia', updatedAt: '2026-11-27 13:20' },
-        { id: 'INV-111', code: 'APR-504', name: 'APAR CO2 5 Kg Panel Pompa', category: 'APAR', location: 'Workshop', stock: 2, minStock: 2, unit: 'Tabung', condition: 'Rusak', status: 'Perbaikan', updatedAt: '2026-11-26 10:15' },
-        { id: 'INV-112', code: 'SP-601', name: 'Seal Kit & Viton O-Ring Coupling', category: 'Sparepart Fuel', location: 'Rak A2', stock: 24, minStock: 8, unit: 'Pcs', condition: 'Baik', status: 'Tersedia', updatedAt: '2026-11-30 17:00' }
-      ];
-
-      const DEFAULT_TRANSACTIONS = [
-        { id: 'TX-9001', timestamp: '2026-12-01 09:00', type: 'KELUAR', itemId: 'INV-107', itemName: 'Hose Fuel Transfer 2" Anti-Static', qty: 1, pic: 'Rudi', notes: 'Ganti hose main tank #1' },
-        { id: 'TX-9002', timestamp: '2026-12-01 06:50', type: 'KELUAR', itemId: 'INV-109', itemName: 'Water Finding Paste (Deteksi Air)', qty: 2, pic: 'Andi', notes: 'Dipping tangki harian' },
-        { id: 'TX-9003', timestamp: '2026-11-30 16:20', type: 'MASUK', itemId: 'INV-103', itemName: 'Fastfill Dry-Break Coupling Set', qty: 3, pic: 'Logistik', notes: 'Restok PO #442' }
-      ];
-
       const STORAGE_KEYS = {
-        INVENTORY: 'ppa_fuel_light_inv_v1',
-        TRANSACTIONS: 'ppa_fuel_light_tx_v1'
+        INVENTORY: 'ppa_fuel_light_inv_v2',
+        TRANSACTIONS: 'ppa_fuel_light_tx_v2'
       };
 
       const state = {
@@ -710,8 +685,8 @@
         transactions: []
       };
 
-      function cloneData(obj) {
-        return JSON.parse(JSON.stringify(obj));
+      function isSheetConfigured() {
+        return Boolean(APPS_SCRIPT_API_URL && APPS_SCRIPT_API_URL.trim().startsWith('http'));
       }
 
       function loadState() {
@@ -719,12 +694,12 @@
           const savedInv = localStorage.getItem(STORAGE_KEYS.INVENTORY);
           const savedTx = localStorage.getItem(STORAGE_KEYS.TRANSACTIONS);
 
-          state.inventory = savedInv ? JSON.parse(savedInv) : cloneData(DEFAULT_INVENTORY);
-          state.transactions = savedTx ? JSON.parse(savedTx) : cloneData(DEFAULT_TRANSACTIONS);
+          state.inventory = savedInv ? JSON.parse(savedInv) : [];
+          state.transactions = savedTx ? JSON.parse(savedTx) : [];
         } catch (err) {
           console.error('Load state error:', err);
-          state.inventory = cloneData(DEFAULT_INVENTORY);
-          state.transactions = cloneData(DEFAULT_TRANSACTIONS);
+          state.inventory = [];
+          state.transactions = [];
         }
       }
 
@@ -802,10 +777,10 @@
           const matchCond = state.filterCondition === 'ALL' || item.condition === state.filterCondition;
           const matchAlert = !state.onlyAlerts || Number(item.stock) <= Number(item.minStock) || item.condition !== 'Baik' || item.status === 'Perbaikan';
           const matchSearch = !q ||
-            item.name.toLowerCase().includes(q) ||
-            item.code.toLowerCase().includes(q) ||
-            item.category.toLowerCase().includes(q) ||
-            item.location.toLowerCase().includes(q);
+            String(item.name || '').toLowerCase().includes(q) ||
+            String(item.code || '').toLowerCase().includes(q) ||
+            String(item.category || '').toLowerCase().includes(q) ||
+            String(item.location || '').toLowerCase().includes(q);
           return matchCat && matchStatus && matchCond && matchAlert && matchSearch;
         });
       }
@@ -836,7 +811,7 @@
         });
 
         const headers = {
-          dashboard: ['Ringkasan Gudang', 'Flowmeter, fastfill, cat, hose, water finding paste, APAR & sparepart fuel'],
+          dashboard: ['Ringkasan Gudang', 'Safety devices, tools support, part consumable, part rotable & part lainnya'],
           inventory: ['Stok Alat & Part', 'Daftar lengkap peralatan, lokasi rak, kondisi & stok minimum'],
           transactions: ['Keluar / Masuk Stok', 'Catat penggunaan lapangan dan restok gudang fuel'],
           reports: ['Rekap & Ekspor', 'Ringkasan kategori dan ekspor CSV untuk Spreadsheet']
@@ -952,7 +927,7 @@
           `Menampilkan ${Math.min(items.length, 6)} dari ${items.length} item terpilih`;
 
         if (items.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-fuel-muted text-sm">Tidak ada item yang cocok.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-fuel-muted text-sm">Belum ada data inventaris. Klik "Tambah Item" atau tekan "Tarik" dari Spreadsheet.</td></tr>`;
         } else {
           tbody.innerHTML = items.slice(0, 6).map((item) => {
             const isLow = Number(item.stock) <= Number(item.minStock);
@@ -1018,8 +993,8 @@
         const mobileCards = document.getElementById('inventory-mobile-cards');
 
         if (items.length === 0) {
-          desktopBody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-fuel-muted">Tidak ada data yang sesuai filter.</td></tr>`;
-          mobileCards.innerHTML = `<div class="rounded-2xl bg-fuel-surface border border-fuel-line p-8 text-center text-sm text-fuel-muted">Tidak ada item ditemukan.</div>`;
+          desktopBody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-fuel-muted">Belum ada data yang sesuai filter atau Spreadsheet masih kosong.</td></tr>`;
+          mobileCards.innerHTML = `<div class="rounded-2xl bg-fuel-surface border border-fuel-line p-8 text-center text-sm text-fuel-muted">Belum ada item ditemukan.</div>`;
           return;
         }
 
@@ -1105,10 +1080,14 @@
       function renderTransactionsView() {
         const select = document.getElementById('tx-item-select');
         const prev = select.value;
-        select.innerHTML = state.inventory
-          .map((i) => `<option value="${escapeHtml(i.id)}">[${escapeHtml(i.code)}] ${escapeHtml(i.name)} (${Number(i.stock)} ${escapeHtml(i.unit)})</option>`)
-          .join('');
-        if (prev && state.inventory.some((i) => i.id === prev)) select.value = prev;
+        if (state.inventory.length === 0) {
+          select.innerHTML = `<option value="">-- Belum ada item --</option>`;
+        } else {
+          select.innerHTML = state.inventory
+            .map((i) => `<option value="${escapeHtml(i.id)}">[${escapeHtml(i.code)}] ${escapeHtml(i.name)} (${Number(i.stock)} ${escapeHtml(i.unit)})</option>`)
+            .join('');
+          if (prev && state.inventory.some((i) => i.id === prev)) select.value = prev;
+        }
 
         document.getElementById('tx-count-badge').textContent = `${state.transactions.length} log`;
 
@@ -1175,7 +1154,7 @@
         const badge = document.getElementById('sidebar-sync-badge');
         const detail = document.getElementById('sidebar-sync-detail');
 
-        if (APPS_SCRIPT_API_URL && APPS_SCRIPT_API_URL.startsWith('http')) {
+        if (isSheetConfigured()) {
           badge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800';
           badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Sheet Aktif';
           detail.textContent = 'Terhubung via kode';
@@ -1247,7 +1226,7 @@
           title.textContent = 'Edit Item Gudang Fuel';
           document.getElementById('item-edit-id').value = item.id;
           document.getElementById('item-code').value = item.code;
-          document.getElementById('item-category').value = item.category;
+          document.getElementById('item-category').value = CATEGORIES.includes(item.category) ? item.category : CATEGORIES[0];
           document.getElementById('item-name').value = item.name;
           document.getElementById('item-location').value = item.location;
           document.getElementById('item-unit').value = item.unit;
@@ -1306,13 +1285,13 @@
         showToast('CSV berhasil diunduh.', 'success');
       }
 
-      async function syncWithSpreadsheet(pushData = false) {
+      async function syncWithSpreadsheet(pushData = false, silent = false) {
         const icon = document.getElementById('sync-icon');
         if (icon) icon.classList.add('animate-spin');
 
         try {
-          if (!APPS_SCRIPT_API_URL) {
-            showToast('Isi dulu APPS_SCRIPT_API_URL di dalam kode index.html.', 'warning');
+          if (!isSheetConfigured()) {
+            if (!silent) showToast('Isi dulu APPS_SCRIPT_API_URL di dalam kode index.html.', 'warning');
             return;
           }
 
@@ -1326,12 +1305,12 @@
               })
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            showToast('Data dikirim ke Google Spreadsheet.', 'success');
+            if (!silent) showToast('Data dikirim ke Google Spreadsheet.', 'success');
           } else {
             const res = await fetch(APPS_SCRIPT_API_URL);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
-            if (Array.isArray(data.inventory) && data.inventory.length > 0) {
+            if (Array.isArray(data.inventory)) {
               state.inventory = data.inventory;
             }
             if (Array.isArray(data.transactions)) {
@@ -1339,11 +1318,11 @@
             }
             saveLocalState();
             renderAll();
-            showToast('Data diperbarui dari Google Spreadsheet.', 'success');
+            if (!silent) showToast('Data diperbarui dari Google Spreadsheet.', 'success');
           }
         } catch (err) {
           console.error('Sync error:', err);
-          showToast('Gagal terhubung ke Spreadsheet. Periksa URL Apps Script.', 'error');
+          if (!silent) showToast('Gagal terhubung ke Spreadsheet. Periksa URL Apps Script.', 'error');
         } finally {
           if (icon) icon.classList.remove('animate-spin');
         }
@@ -1500,9 +1479,9 @@
         document.getElementById('btn-export-report-csv')?.addEventListener('click', exportInventoryCSV);
         document.getElementById('btn-print-report')?.addEventListener('click', () => window.print());
 
-        document.getElementById('btn-sync-now')?.addEventListener('click', () => syncWithSpreadsheet(false));
-        document.getElementById('btn-push-sheet-quick')?.addEventListener('click', () => syncWithSpreadsheet(true));
-        document.getElementById('btn-mobile-sync')?.addEventListener('click', () => syncWithSpreadsheet(false));
+        document.getElementById('btn-sync-now')?.addEventListener('click', () => syncWithSpreadsheet(false, false));
+        document.getElementById('btn-push-sheet-quick')?.addEventListener('click', () => syncWithSpreadsheet(true, false));
+        document.getElementById('btn-mobile-sync')?.addEventListener('click', () => syncWithSpreadsheet(false, false));
       }
 
       document.addEventListener('DOMContentLoaded', () => {
@@ -1510,6 +1489,9 @@
         initFilters();
         bindEvents();
         renderAll();
+        if (isSheetConfigured()) {
+          syncWithSpreadsheet(false, true);
+        }
       });
     })();
   </script>
