@@ -648,7 +648,7 @@
       // Isi URL Web App Anda langsung di bawah ini:
       // const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycb.../exec';
       // =========================================================================
-      const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwAEiMv3IF4VzAazd3BF771X8L7FajVzVnQuNRyop-n6JETM66EFZvC1PJ6Fl9DdrNTzw/exec';
+      const APPS_SCRIPT_API_URL = 'https://script.google.com/macros/s/AKfycbwJ-BcCPI79a_HqHZ8Ilt7b0gR3AKChwim-57L_lADv0cZv4D1cDZ_mkQgBWC6vqvT2/exec';
 
       const CATEGORIES = [
         'Safety Devices',
@@ -689,6 +689,10 @@
         return Boolean(APPS_SCRIPT_API_URL && APPS_SCRIPT_API_URL.trim().startsWith('http'));
       }
 
+      function getApiUrl() {
+        return APPS_SCRIPT_API_URL ? APPS_SCRIPT_API_URL.trim() : '';
+      }
+
       function loadState() {
         try {
           const savedInv = localStorage.getItem(STORAGE_KEYS.INVENTORY);
@@ -711,6 +715,12 @@
           console.error('Save state error:', err);
           showToast('Penyimpanan lokal browser penuh.', 'error');
         }
+      }
+
+      // Sinkronisasi otomatis ke Spreadsheet setelah perubahan data lokal
+      async function autoPushToSpreadsheet() {
+        if (!isSheetConfigured()) return;
+        await syncWithSpreadsheet(true, true);
       }
 
       function showToast(message, type = 'info') {
@@ -1210,6 +1220,7 @@
         saveLocalState();
         renderAll();
         showToast(`${item.name}: ${item.stock} ${item.unit}`, 'success');
+        autoPushToSpreadsheet();
       }
 
       function openItemModal(editId = null) {
@@ -1262,6 +1273,7 @@
         saveLocalState();
         renderAll();
         showToast(`"${removed.name}" dihapus.`, 'info');
+        autoPushToSpreadsheet();
       }
 
       function exportInventoryCSV() {
@@ -1295,8 +1307,10 @@
             return;
           }
 
+          const apiUrl = getApiUrl();
+
           if (pushData) {
-            const res = await fetch(APPS_SCRIPT_API_URL, {
+            const res = await fetch(apiUrl, {
               method: 'POST',
               headers: { 'Content-Type': 'text/plain;charset=utf-8' },
               body: JSON.stringify({
@@ -1305,11 +1319,19 @@
               })
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const result = await res.json().catch(() => ({}));
+            if (result && result.ok === false) {
+              throw new Error(result.error || 'Apps Script mengembalikan status gagal');
+            }
             if (!silent) showToast('Data dikirim ke Google Spreadsheet.', 'success');
           } else {
-            const res = await fetch(APPS_SCRIPT_API_URL);
+            const separator = apiUrl.includes('?') ? '&' : '?';
+            const res = await fetch(`${apiUrl}${separator}_t=${Date.now()}`);
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const data = await res.json();
+            if (data && data.ok === false) {
+              throw new Error(data.error || 'Apps Script mengembalikan status gagal');
+            }
             if (Array.isArray(data.inventory)) {
               state.inventory = data.inventory;
             }
@@ -1322,7 +1344,7 @@
           }
         } catch (err) {
           console.error('Sync error:', err);
-          if (!silent) showToast('Gagal terhubung ke Spreadsheet. Periksa URL Apps Script.', 'error');
+          if (!silent) showToast('Gagal terhubung ke Spreadsheet. Periksa URL Apps Script & izin akses Web App.', 'error');
         } finally {
           if (icon) icon.classList.remove('animate-spin');
         }
@@ -1403,6 +1425,7 @@
           saveLocalState();
           closeItemModal();
           renderAll();
+          autoPushToSpreadsheet();
         });
 
         document.getElementById('btn-reset-category')?.addEventListener('click', () => {
@@ -1473,6 +1496,7 @@
           document.getElementById('tx-qty').value = '1';
           renderAll();
           showToast(`Transaksi ${type} tersimpan.`, 'success');
+          autoPushToSpreadsheet();
         });
 
         document.getElementById('btn-export-csv-inv')?.addEventListener('click', exportInventoryCSV);
